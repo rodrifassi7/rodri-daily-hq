@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useApp } from '../context/AppContext';
 import { Card, Badge, cn } from './UI';
-import { X, Check, Timer as TimerIcon, Info, Minus, Plus } from 'lucide-react';
+import { X, Check, Timer as TimerIcon, Info, Minus, Plus, GraduationCap, AlertTriangle, Megaphone } from 'lucide-react';
+import { getExerciseTip, supersetNote } from '../utils/exerciseTips';
 import type { RoutineTemplate, GymSession, ExerciseSetRecord, Exercise } from '../types';
 
 interface Props {
@@ -57,6 +58,7 @@ export const GymSessionView: React.FC<Props> = ({ routine, date, onClose }) => {
         gymSessions.find(s => s.id === sessionId) || { id: sessionId, date, routineId: routine.id, exercises: [] }
     );
     const timer = useRestTimer();
+    const [tipFor, setTipFor] = useState<Exercise | null>(null);
 
     // Auto-guardado (no guarda sesiones vacías solo por abrir la rutina)
     useEffect(() => {
@@ -199,13 +201,24 @@ export const GymSessionView: React.FC<Props> = ({ routine, date, onClose }) => {
                             borderLeftColor: status === 'green' ? '#10b981' : status === 'red' ? '#ef4444' : status === 'yellow' ? '#f59e0b' : '#333'
                         }}>
                             <div className="flex justify-between items-start mb-2">
-                                <div>
+                                <button type="button" onClick={() => setTipFor(ex)} className="text-left flex-1 min-w-0">
                                     <h3 className="font-bold text-lg leading-tight flex items-center gap-2 flex-wrap">
-                                        {index + 1}. {ex.name}
+                                        {index + 1}. {ex.name.replace(/\s*\(superserie[^)]*\)/i, '')}
                                         {ex.target?.isPrimary && <Badge className="text-[9px] px-1.5 py-0">PRINCIPAL</Badge>}
                                     </h3>
-                                    <p className="text-xs font-bold text-muted">{ex.target?.sets || 3} series • {ex.target?.reps || 'X'} reps</p>
-                                </div>
+                                    <p className="text-xs font-bold text-muted">
+                                        {ex.target?.sets || 3} series • {ex.target?.reps || 'X'} reps
+                                        {supersetNote(ex.name) && <span className="text-primary"> • {supersetNote(ex.name)}</span>}
+                                    </p>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setTipFor(ex)}
+                                    className="ml-2 flex-shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary/10 text-primary text-[11px] font-black"
+                                    aria-label={`Cómo hacer ${ex.name}`}
+                                >
+                                    <GraduationCap size={14} /> Técnica
+                                </button>
                             </div>
 
                             <div className="bg-white/5 rounded-lg p-2 mb-3 mt-1 flex items-start gap-2">
@@ -308,6 +321,61 @@ export const GymSessionView: React.FC<Props> = ({ routine, date, onClose }) => {
                     )}
                 </div>
             </div>
+            {/* Ficha de técnica */}
+            {tipFor && (() => {
+                const tip = getExerciseTip(tipFor.name, tipFor.target?.isPrimary);
+                const ss = supersetNote(tipFor.name);
+                return (
+                    <div className="fixed inset-0 z-[120] flex items-end bg-black/70" onClick={() => setTipFor(null)}>
+                        <div
+                            className="w-full max-h-[85vh] overflow-y-auto bg-card border-t border-white/10 rounded-t-3xl p-5 pb-8 space-y-4"
+                            onClick={e => e.stopPropagation()}
+                        >
+                            <div className="flex justify-between items-start gap-3">
+                                <div>
+                                    <p className="text-[10px] font-black text-primary uppercase tracking-widest">Cómo hacerlo</p>
+                                    <h3 className="text-2xl font-black leading-tight">{tipFor.name.replace(/\s*\(superserie[^)]*\)/i, '')}</h3>
+                                    <p className="text-xs font-bold text-muted mt-1">{tipFor.target?.sets || 3} series • {tipFor.target?.reps || 'X'} reps{ss ? ` • ${ss}` : ''}</p>
+                                </div>
+                                <button onClick={() => setTipFor(null)} className="p-2 bg-white/5 rounded-full text-muted flex-shrink-0" aria-label="Cerrar">
+                                    <X size={18} />
+                                </button>
+                            </div>
+
+                            <ol className="space-y-2">
+                                {tip.technique.map((t, i) => (
+                                    <li key={i} className="flex gap-3 text-sm font-semibold text-white/90">
+                                        <span className="w-6 h-6 rounded-full bg-white/10 text-xs font-black flex items-center justify-center flex-shrink-0">{i + 1}</span>
+                                        <span className="pt-0.5">{t}</span>
+                                    </li>
+                                ))}
+                            </ol>
+
+                            <div className="bg-primary/10 border border-primary/20 rounded-2xl p-3 flex gap-2">
+                                <Megaphone size={16} className="text-primary flex-shrink-0 mt-0.5" />
+                                <div>
+                                    <p className="text-[10px] font-black text-primary uppercase tracking-widest">El entrenador te dice</p>
+                                    <p className="text-sm font-semibold text-white/90 mt-0.5">{tip.coach}</p>
+                                </div>
+                            </div>
+
+                            <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-3 flex gap-2">
+                                <AlertTriangle size={16} className="text-red-400 flex-shrink-0 mt-0.5" />
+                                <div>
+                                    <p className="text-[10px] font-black text-red-400 uppercase tracking-widest">Error común</p>
+                                    <p className="text-sm font-semibold text-white/90 mt-0.5">{tip.mistake}</p>
+                                </div>
+                            </div>
+
+                            {ss && (
+                                <p className="text-xs text-muted font-semibold">
+                                    Superserie: hacé una serie de este, enseguida una del que sigue, y recién ahí descansá 60-90 s.
+                                </p>
+                            )}
+                        </div>
+                    </div>
+                );
+            })()}
         </div>
     );
 };
