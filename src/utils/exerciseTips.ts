@@ -43,6 +43,19 @@ const TIPS: Entry[] = [
         },
     },
     {
+        match: ['press mancuernas plano', 'press plano mancuernas', 'press con mancuernas'],
+        tip: {
+            technique: [
+                'Banco plano. Subí las mancuernas con las rodillas, de a una.',
+                'Escápulas juntas y hacia abajo, pecho arriba, pies firmes.',
+                'Bajá hasta la altura del pecho con los codos a ~45°, sintiendo el estiramiento.',
+                'Empujá hacia arriba y un poco hacia adentro, sin chocar las mancuernas.',
+            ],
+            coach: 'Pesado pero sin pasarte: con mancuernas el rango es más grande y el hombro queda más expuesto. Dejá 2 reps en reserva y bajá controlado.',
+            mistake: 'Bajar demasiado o abrir los codos en cruz.',
+        },
+    },
+    {
         match: ['aperturas', 'cruce de poleas', 'peck deck'],
         tip: {
             technique: [
@@ -267,6 +280,19 @@ const TIPS: Entry[] = [
             ],
             coach: 'Liviano. Vas a usar bastante menos peso que en el curl de pie, y está bien así.',
             mistake: 'Despegar los hombros del banco para subir.',
+        },
+    },
+    {
+        match: ['curl en polea', 'curl polea'],
+        tip: {
+            technique: [
+                'Polea baja, un paso atrás, codos pegados al cuerpo.',
+                'Subí sin mover los codos hacia adelante.',
+                'Apretá arriba 1 segundo: la polea mantiene tensión todo el recorrido.',
+                'Bajá en 2-3 segundos resistiendo el peso.',
+            ],
+            coach: 'Peso medio o liviano, reps limpias. Es ideal para cerrar el día: la polea no afloja abajo, así que quema más con menos peso.',
+            mistake: 'Balancear el cuerpo para vencer la polea.',
         },
     },
     {
